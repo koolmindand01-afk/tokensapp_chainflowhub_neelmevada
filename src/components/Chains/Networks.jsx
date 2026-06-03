@@ -6,7 +6,7 @@ import Chip from '@mui/material/Chip';
 import { EthereumLogo, BinanceLogo } from '../ui/NetworkLogos';
 import ListItemText from '@mui/material/ListItemText';
 import ListItemIcon from '@mui/material/ListItemIcon';
-import { useChain, useMoralis } from 'react-moralis';
+import { useWeb3React } from '@web3-react/core';
 
 //main net
 // const menuItems = [
@@ -41,11 +41,24 @@ const menuItems = [
 ];
 
 export default function Networks() {
-  const { isAuthenticated } = useMoralis();
-  const { switchNetwork, chainId } = useChain();
+  const { account, chainId: rawChainId, library } = useWeb3React();
+  const isAuthenticated = !!account;
+  const chainId = rawChainId ? `0x${rawChainId.toString(16)}` : null;
   const [selected, setSelected] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
+
+  const switchNetwork = async (hexChainId) => {
+    if (!window.ethereum) return;
+    try {
+      await window.ethereum.request({
+        method: 'wallet_switchEthereumChain',
+        params: [{ chainId: hexChainId }],
+      });
+    } catch (err) {
+      console.error('Failed to switch network:', err);
+    }
+  };
 
   const handleClickListItem = (event) => {
     setAnchorEl(event.currentTarget);

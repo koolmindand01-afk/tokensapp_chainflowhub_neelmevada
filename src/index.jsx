@@ -1,7 +1,31 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import { MoralisProvider } from 'react-moralis';
+
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ padding: 32, fontFamily: 'monospace' }}>
+          <h2 style={{ color: 'red' }}>App Error</h2>
+          <pre style={{ background: '#fee', padding: 16, borderRadius: 8, whiteSpace: 'pre-wrap' }}>
+            {this.state.error.toString()}
+            {'\n\n'}
+            {this.state.error.stack}
+          </pre>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 import './index.css';
 import { MoralisDappProvider } from './providers/MoralisDappProvider/MoralisDappProvider';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -42,32 +66,27 @@ const theme = createTheme({
 const POLLING_INTERVAL = 12000;
 
 const getLibrary = (provider) => {
-  const library = new ethers.providers.Web3Provider(provider);
+  const library = new ethers.BrowserProvider(provider);
   library.pollingInterval = POLLING_INTERVAL;
   return library;
 };
 
-const APP_ID = 'DYFU90AwvC6Ktjxrr31VdJNhAV5UadWBr97duwex';
-const SERVER_URL = 'https://gq7x7ofh7pyg.usemoralis.com:2053/server';
-
 const Application = () => {
   return (
-    <MoralisProvider appId={APP_ID} serverUrl={SERVER_URL}>
-      <Web3ReactProvider getLibrary={getLibrary}>
-        <MoralisDappProvider>
-          <ThemeProvider theme={theme}>
-            <CssBaseline />
-            <App />
-          </ThemeProvider>
-        </MoralisDappProvider>
-      </Web3ReactProvider>
-    </MoralisProvider>
+    <Web3ReactProvider getLibrary={getLibrary}>
+      <MoralisDappProvider>
+        <ThemeProvider theme={theme}>
+          <CssBaseline />
+          <App />
+        </ThemeProvider>
+      </MoralisDappProvider>
+    </Web3ReactProvider>
   );
 };
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
-  // <React.StrictMode>
-  <Application />
-  // </React.StrictMode>
+  <ErrorBoundary>
+    <Application />
+  </ErrorBoundary>
 );

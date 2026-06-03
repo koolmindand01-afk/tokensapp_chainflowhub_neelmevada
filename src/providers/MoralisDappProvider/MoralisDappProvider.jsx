@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { useMoralis } from "react-moralis";
+import { useWeb3React } from "@web3-react/core";
 import MoralisDappContext from "./context";
 
 function MoralisDappProvider({ children }) {
-  const { web3, user } = useMoralis();
+  const { account, chainId: web3ChainId } = useWeb3React();
   const [walletAddress, setWalletAddress] = useState();
   const [chainId, setChainId] = useState();
 
@@ -20,17 +20,11 @@ function MoralisDappProvider({ children }) {
     });
   }, []);
 
-  // Init chainId
+  // Sync address and chainId from web3-react
   useEffect(() => {
-    setChainId(web3?.givenProvider?.chainId);
-  }, []);
-
-  // Init walletAddress
-  useEffect(() => {
-    setWalletAddress(
-      web3?.givenProvider?.selectedAddress || user?.get("ethAddress")
-    );
-  }, [web3, user]);
+    setWalletAddress(account || window.ethereum?.selectedAddress);
+    setChainId(web3ChainId ? `0x${web3ChainId.toString(16)}` : window.ethereum?.chainId);
+  }, [account, web3ChainId]);
 
   return (
     <MoralisDappContext.Provider value={{ walletAddress, chainId }}>

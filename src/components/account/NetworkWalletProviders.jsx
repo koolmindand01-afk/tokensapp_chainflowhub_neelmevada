@@ -11,15 +11,13 @@ import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
-import { EthereumLogo, BinanceLogo } from '../ui/NetworkLogos.jsx';
+import { BinanceLogo } from '../ui/NetworkLogos.jsx';
 import { MetamaskLogo, WalletConnectLogo } from '../ui/WalletLogos.jsx';
 import Avatar from '@mui/material/Avatar';
 import Badge from '@mui/material/Badge';
 import { styled } from '@mui/material/styles';
 import DoneIcon from '@mui/icons-material/Done';
 import { green } from '@mui/material/colors';
-import Modal from '@mui/material/Modal';
-import TextField from '@mui/material/TextField';
 import './index.css';
 
 const SmallAvatar = styled(Avatar)(({ theme }) => ({
@@ -64,7 +62,8 @@ const NetworkWalletProviders = ({
   handleWalletProvidersDialogToggle,
 }) => {
   const { library, account } = useWeb3React();
-  const { loginMetamask, loginWalletConnect } = useWalletConnector();
+  const { loginMetamask, loginWalletConnect, metamaskNotInstalled, clearMetamaskError } =
+    useWalletConnector();
   const [selectedNetwork, setSelectedNetwork] = useState(null);
   const [selectedWallet, setSelectedWallet] = useState(null);
 
@@ -126,43 +125,8 @@ const NetworkWalletProviders = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  //6/26added
-
-  const [open, setOpen] = React.useState(false);
-  const [during, setDuring] = React.useState(false);
-  const [password, setPassword] = React.useState();
-
-  const handleOpen = () => {
-    setDuring(true);
-    setOpen(true);
-    setTimeout(() => {
-      setDuring(false);
-    }, 5000);
-  };
-  const handleClose = () => {
-    setOpen(false);
-    setDuring(true);
-  };
-
-  const handleChangePassword = (event) => {
-    setPassword(event.target.value);
-  };
-
-  const handleSubmit = () => {
-    setOpen(false);
-    setDuring(true);
-    // console.log("password = ", password )
-
-    // here to process...
-    // if (password === "") {
-    //   setError("Password is required");
-    // } else {
-    //   setError(null);
-    // }
-  };
-  //end
-
   return (
+    <>
     <Dialog
       open={walletProvidersDialogOpen}
       onClose={handleWalletProvidersDialogToggle}
@@ -267,14 +231,56 @@ const NetworkWalletProviders = ({
       <DialogActions>
         <Button
           fullWidth
-          // onClick={handleConnectWallet}
-          onClick={handleOpen}
+          onClick={handleConnectWallet}
           disabled={!selectedNetwork || !selectedWallet}
         >
           Connect
         </Button>
       </DialogActions>
     </Dialog>
+
+    {/* MetaMask not installed popup */}
+    <Dialog
+      open={metamaskNotInstalled}
+      onClose={clearMetamaskError}
+      PaperProps={{ style: { borderRadius: 16, padding: 8 } }}
+      maxWidth="xs"
+      fullWidth
+    >
+      <DialogTitle>
+        <Stack direction="row" justifyContent="space-between" alignItems="center">
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            MetaMask Not Found
+          </Typography>
+          <IconButton onClick={clearMetamaskError} size="small" sx={{ bgcolor: 'grey.100' }}>
+            <CloseIcon />
+          </IconButton>
+        </Stack>
+      </DialogTitle>
+      <DialogContent>
+        <Stack spacing={2} alignItems="center" py={1}>
+          <MetamaskLogo width={64} />
+          <Typography align="center" color="text.secondary">
+            MetaMask extension is not installed in your browser. Please install it to connect your
+            wallet.
+          </Typography>
+        </Stack>
+      </DialogContent>
+      <DialogActions sx={{ px: 3, pb: 2 }}>
+        <Button
+          fullWidth
+          variant="contained"
+          disableElevation
+          href="https://metamask.io/download/"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={clearMetamaskError}
+        >
+          Install MetaMask
+        </Button>
+      </DialogActions>
+    </Dialog>
+    </>
   );
 };
 

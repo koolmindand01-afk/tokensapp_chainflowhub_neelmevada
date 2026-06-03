@@ -84,10 +84,7 @@ function web3ProviderFrom(endpoint, config) {
 
 export function getDefaultProvider() {
   if (!provider) {
-    provider = new ethers.providers.Web3Provider(
-      web3ProviderFrom(netlist[netid].rpcurl),
-      netlist[netid].chaind
-    );
+    provider = new ethers.JsonRpcProvider(netlist[netid].rpcurl, netlist[netid].chaind);
   }
 
   return provider;
@@ -110,6 +107,7 @@ export function setNet(id) {
 export function useWalletConnector() {
   const { activate, deactivate } = useWeb3React();
   const [provider, setProvider] = useState({});
+  const [metamaskNotInstalled, setMetamaskNotInstalled] = useState(false);
 
   const setupNetwork = async () => {
     const provider = window.ethereum;
@@ -137,6 +135,10 @@ export function useWalletConnector() {
   };
 
   const loginMetamask = async () => {
+    if (!window.ethereum) {
+      setMetamaskNotInstalled(true);
+      return;
+    }
     loginWallet(injected);
   };
 
@@ -158,7 +160,7 @@ export function useWalletConnector() {
           }
         } else {
           if (error instanceof NoEthereumProviderError) {
-            console.log('Network Provide Error');
+            setMetamaskNotInstalled(true);
           } else if (
             error instanceof UserRejectedRequestErrorInjected ||
             error instanceof UserRejectedRequestErrorWalletConnect
@@ -188,5 +190,7 @@ export function useWalletConnector() {
     loginWalletConnect,
     loginBSC,
     logoutWalletConnector,
+    metamaskNotInstalled,
+    clearMetamaskError: () => setMetamaskNotInstalled(false),
   };
 }
